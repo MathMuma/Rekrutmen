@@ -310,10 +310,17 @@
     .hero { padding: 24px 18px 22px; }
     .btn-block-mobile { width: 100%; }
   }
+  [hidden]{display:none !important}
+  #form label{display:block;margin-top:14px;font-weight:600}
+  #form input,#form select,#form textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;font:inherit;border:1px solid #b8c9c2;border-radius:10px;background:#fff;color:#132520}
+  #form .cek input{display:inline;width:auto;margin-right:8px}
+  #kirim{width:100%;margin-top:20px}
+  #pesan{color:#b42318;font-weight:600}
 </style>
 </head>
 <body>
 <main>
+  <div id="depan">
   <div class="card hero">
     <div class="hero-top">
       <div class="school-pill">
@@ -356,6 +363,36 @@
     <div class="doc-item"><strong>KTP</strong><span>PDF, JPG, atau PNG</span></div>
     <div class="doc-item"><strong>CV / Daftar Riwayat</strong><span>Khusus PDF</span></div>
   </div>
+  </div>
+  <form id="form" hidden>
+    <button type="button" id="balik" class="btn btn-soft btn-sm">Kembali</button>
+    <h2>Data diri</h2>
+    <label>Posisi yang dilamar<select name="posisi" id="f_posisi" required><option value="">Pilih</option></select></label>
+    <label>Nama lengkap<input name="nama" type="text" required></label>
+    <label>Tempat lahir<input name="tempatLahir" type="text" required></label>
+    <label>Tanggal lahir<input name="tanggalLahir" type="date" required></label>
+    <label>Jenis kelamin<select name="gender" id="f_gender" required><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option></select></label>
+    <label>Alamat domisili<textarea name="alamat" required></textarea></label>
+    <label>No. WhatsApp<input name="wa" type="tel" required></label>
+    <label>Email<input name="email" type="email" required></label>
+    <h2>Pendidikan dan pengalaman</h2>
+    <label>Pendidikan terakhir<select name="pendidikan" id="f_pendidikan" required><option value="">Pilih</option><option>S1</option><option>S2</option><option>S3</option></select></label>
+    <label>Jurusan<input name="jurusan" type="text" required></label>
+    <label>Kampus<input name="kampus" type="text" required></label>
+    <label>Tahun lulus<input name="tahunLulus" type="number" min="1970" max="2030" required></label>
+    <label>IPK<input name="ipk" type="number" step="0.01" min="0" max="4" required></label>
+    <label>Pengalaman mengajar dan sertifikasi (opsional)<textarea name="pengalaman"></textarea></label>
+    <h2>Upload berkas (maks. 2 MB per file)</h2>
+    <label>Pas foto (JPG/PNG)<input name="foto" type="file" accept=".jpg,.jpeg,.png" required></label>
+    <label>Ijazah (PDF/JPG/PNG)<input name="ijazah" type="file" accept=".pdf,.jpg,.jpeg,.png" required></label>
+    <label>Transkrip nilai (PDF/JPG/PNG)<input name="transkrip" type="file" accept=".pdf,.jpg,.jpeg,.png" required></label>
+    <label>KTP (PDF/JPG/PNG)<input name="ktp" type="file" accept=".pdf,.jpg,.jpeg,.png" required></label>
+    <label>CV (PDF)<input name="cv" type="file" accept=".pdf" required></label>
+    <label class="cek"><input type="checkbox" name="setuju" required> Data saya benar, dan saya setuju data serta berkas ini dipakai sekolah untuk proses seleksi.</label>
+    <p id="pesan" role="alert"></p>
+    <button id="kirim" class="btn btn-primary">Kirim lamaran</button>
+  </form>
+  <div id="selesai" hidden><h2>Lamaran terkirim</h2><p>Nomor registrasi Anda: <strong id="nomor"></strong></p><p>Simpan atau screenshot nomor ini.</p></div>
 </main>
 
 <script>
@@ -418,7 +455,7 @@
       $('heroActions').textContent = '';
       const a = document.createElement('a');
       a.className = 'btn btn-primary btn-block-mobile';
-      a.href = buatLink(SCRIPT_URL, { form: '1' });
+      a.href = '#form';
       a.textContent = 'Buka formulir pendaftaran';
       $('heroActions').appendChild(a);
       $('heroActions').hidden = false;
@@ -448,6 +485,8 @@
     }
 
     const posisiArr = Array.isArray(info.posisi) ? info.posisi : [];
+    $('f_posisi').length = 1;
+    posisiArr.forEach(p => $('f_posisi').add(new Option(p.nama, p.nama)));
     const chipPos = document.createElement('div');
     chipPos.className = 'meta-chip';
     chipPos.appendChild(buatSvg('<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>', 15, 2));
@@ -463,7 +502,7 @@
       actions.textContent = '';
       const a = document.createElement('a');
       a.className = 'btn btn-primary btn-block-mobile';
-      a.href = buatLink(SCRIPT_URL, { form: '1' });
+      a.href = '#form';
       a.appendChild(document.createTextNode('Daftar sekarang'));
       a.appendChild(buatSvg('<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>', 17, 2.2));
       actions.appendChild(a);
@@ -514,7 +553,8 @@
           foot.className = 'pos-foot';
           const btn = document.createElement('a');
           btn.className = 'btn btn-soft btn-sm';
-          btn.href = buatLink(SCRIPT_URL, { form: '1', posisi: p.nama || '' });
+          btn.href = '#form';
+          btn.dataset.posisi = p.nama || '';
           btn.textContent = 'Lamar posisi ini';
           foot.appendChild(btn);
           body.appendChild(foot);
@@ -541,9 +581,53 @@
       }
       renderInfo(data);
     } catch (err) {
-      tampilGagal('Info posisi belum bisa dimuat otomatis. Pastikan doGet(e) di Code.gs sudah diperbarui dan dideploy ulang (Versi baru).', true);
+      tampilGagal('Info posisi belum bisa dimuat. Coba muat ulang halaman.', false);
     }
   })();
+
+  const tampil = id => { ['depan','form','selesai'].forEach(x => { $(x).hidden = x !== id; }); window.scrollTo(0, 0); };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href="#form"]');
+    if (!a) return;
+    e.preventDefault();
+    if (a.dataset.posisi) $('f_posisi').value = a.dataset.posisi;
+    tampil('form');
+  });
+  $('balik').onclick = () => tampil('depan');
+
+  const baca = file => new Promise((ok, gagal) => {
+    const r = new FileReader();
+    r.onload = () => ok({ tipe: file.type, isi: r.result.split(',')[1] });
+    r.onerror = () => gagal(new Error('File tidak bisa dibaca.'));
+    r.readAsDataURL(file);
+  });
+
+  $('form').onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target;
+    const files = [...f.querySelectorAll('input[type="file"]')];
+    const besar = files.find(i => i.files[0].size > 2 * 1024 * 1024);
+    if (besar) { $('pesan').textContent = 'File ' + besar.name + ' lebih dari 2 MB.'; return; }
+    $('pesan').textContent = '';
+    $('kirim').disabled = true;
+    $('kirim').textContent = 'Mengirim...';
+    try {
+      const data = Object.fromEntries([...new FormData(f)].filter(([k, v]) => typeof v === 'string'));
+      data.files = {};
+      for (const i of files) data.files[i.name] = await baca(i.files[0]);
+      // Tanpa header khusus, supaya browser tidak memblokir kiriman ke Apps Script
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(data) });
+      const hasil = await res.json();
+      if (!hasil.ok) throw new Error(hasil.error);
+      $('nomor').textContent = hasil.no;
+      f.reset();
+      tampil('selesai');
+    } catch (err) {
+      $('pesan').textContent = 'Gagal terkirim. ' + err.message;
+    }
+    $('kirim').disabled = false;
+    $('kirim').textContent = 'Kirim lamaran';
+  };
 </script>
 </body>
 </html>
