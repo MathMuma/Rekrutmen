@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Rekrutmen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f1f5f3;
+    --bg-glow: rgba(15, 110, 86, 0.09);
+    --card: #ffffff;
+    --card-soft: #f7faf8;
+    --ink: #132520;
+    --muted: #526861;
+    --line: #dbe4e0;
+    --line-strong: #b8c9c2;
+    --main: #0f6e56;
+    --main-hover: #0b5844;
+    --main-soft: #e6f4ef;
+    --on: #ffffff;
+    --ok: #15803d;
+    --ok-soft: #ecfdf3;
+    --err: #b42318;
+    --err-soft: #fef3f2;
+    --err-line: #fecdca;
+    --shadow: 0 12px 32px -14px rgba(13, 37, 32, 0.12), 0 2px 6px rgba(13, 37, 32, 0.04);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 12% 0%, var(--bg-glow), transparent 42%),
+      radial-gradient(circle at 90% 8%, var(--bg-glow), transparent 36%),
+      var(--bg);
+    color: var(--ink);
+    font: 15px/1.6 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px 16px 64px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 32px 28px 28px;
+    margin-bottom: 24px;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--main), #28a384, var(--main));
+  }
+
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .school-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .school-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--main-soft);
+    color: var(--main);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .status-badge.loading { background: var(--card-soft); color: var(--muted); border: 1px solid var(--line); }
+  .status-badge.open { background: var(--ok-soft); color: var(--ok); }
+  .status-badge.closed { background: var(--err-soft); color: var(--err); }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.75rem, 4vw, 2.3rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--card-soft);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .meta-chip strong { color: var(--ink); font-weight: 600; }
+
+  .hero-actions {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .notice-banner {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--err-soft);
+    border: 1px solid var(--err-line);
+    color: var(--err);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .skel {
+    height: 16px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #e7efeb 25%, #f3f7f5 50%, #e7efeb 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s ease-in-out infinite;
+  }
+  .skel-title { height: 34px; width: 65%; max-width: 380px; }
+  .skel-card { height: 60px; border-radius: 14px; }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 28px 0 12px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .section-head span {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .pos-list { display: grid; gap: 12px; }
+  details.pos-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  details.pos-card:hover { border-color: var(--line-strong); }
+  details.pos-card[open] {
+    border-color: var(--main);
+    box-shadow: 0 8px 24px -16px rgba(15, 110, 86, 0.35);
+  }
+  details.pos-card summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  details.pos-card summary::-webkit-details-marker { display: none; }
+  .sum-left { display: flex; align-items: center; gap: 10px; }
+  .pos-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--main-soft);
+    border: 2px solid var(--main);
+    flex-shrink: 0;
+  }
+  .chev { color: var(--muted); transition: transform .2s ease; flex-shrink: 0; }
+  details.pos-card[open] .chev { transform: rotate(180deg); color: var(--main); }
+
+  .pos-body { padding: 0 20px 18px; border-top: 1px solid var(--line); }
+  .req-list {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .req-list li {
+    position: relative;
+    padding-left: 22px;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .req-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 12px;
+    height: 7px;
+    border-left: 2px solid var(--main);
+    border-bottom: 2px solid var(--main);
+    transform: rotate(-45deg);
+  }
+  .pos-foot { margin-top: 16px; display: flex; justify-content: flex-end; }
+
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 10px;
+  }
+  .doc-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .doc-item strong { font-size: 0.9rem; }
+  .doc-item span { font-size: 0.78rem; color: var(--muted); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    font: 600 0.95rem/1 "Plus Jakarta Sans", system-ui, sans-serif;
+    cursor: pointer;
+    transition: background .18s, border-color .18s, transform .1s;
+    text-decoration: none;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--main); color: var(--on); }
+  .btn-primary:hover { background: var(--main-hover); }
+  .btn-soft { background: var(--main-soft); color: var(--main); }
+  .btn-soft:hover { background: var(--main); color: var(--on); }
+  .btn-sm { padding: 8px 14px; font-size: 0.84rem; border-radius: 9px; }
+
+  @media (max-width: 600px) {
+    main { padding: 16px 12px 48px; }
+    .hero { padding: 24px 18px 22px; }
+    .btn-block-mobile { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="card hero">
+    <div class="hero-top">
+      <div class="school-pill">
+        <span class="school-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </span>
+        <span id="sekolah">Memuat...</span>
+      </div>
+      <span id="badge" class="status-badge loading"><span class="dot"></span>Memuat data</span>
+    </div>
+
+    <h1 id="judul"><span class="skel skel-title" style="display:block"></span></h1>
+
+    <div id="heroMeta" class="hero-meta" hidden></div>
+    <div id="heroActions" class="hero-actions" hidden></div>
+    <div id="notice" class="notice-banner" hidden></div>
+  </div>
+
+  <div id="posSection" hidden>
+    <div class="section-head">
+      <h2>Posisi yang dibuka</h2>
+      <span>Klik untuk melihat kualifikasi</span>
+    </div>
+    <div id="posList" class="pos-list"></div>
+  </div>
+
+  <div id="posLoading" class="pos-list" style="margin-top:28px">
+    <div class="skel skel-card"></div>
+    <div class="skel skel-card"></div>
+  </div>
+
+  <div class="section-head">
+    <h2>Berkas yang perlu disiapkan</h2>
+    <span>Maks. 2 MB per file</span>
+  </div>
+  <div class="doc-grid">
+    <div class="doc-item"><strong>Pas Foto</strong><span>JPG atau PNG</span></div>
+    <div class="doc-item"><strong>Ijazah</strong><span>PDF, JPG, atau PNG</span></div>
+    <div class="doc-item"><strong>Transkrip Nilai</strong><span>PDF, JPG, atau PNG</span></div>
+    <div class="doc-item"><strong>KTP</strong><span>PDF, JPG, atau PNG</span></div>
+    <div class="doc-item"><strong>CV / Daftar Riwayat</strong><span>Khusus PDF</span></div>
+  </div>
+</main>
+
+<script>
+  // Wajib isi dengan URL Web App Google Apps Script Anda (yang berakhiran /exec)
+  // Contoh: const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxnUpxzxDvzTb-6Q3cmPnfu59Lc13VgWS_tGczYprz2m75F1ABRvr1dPmfAA9yr2DZL/exec';
+
+  const $ = id => document.getElementById(id);
+
+  function urlAman(url) {
+    const bersih = String(url || '').trim();
+    if (!bersih) return '';
+    return /^https?:\/\//i.test(bersih) ? bersih : 'https://' + bersih;
+  }
+
+  function buatLink(base, params) {
+    const u = new URL(urlAman(base));
+    Object.keys(params || {}).forEach(k => {
+      if (params[k] !== '' && params[k] !== undefined && params[k] !== null) {
+        u.searchParams.set(k, params[k]);
+      }
+    });
+    return u.toString();
+  }
+
+  function formatTanggalIndo(iso) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return String(iso || '');
+    const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    return bulan[Number(m[2]) - 1] ? (Number(m[3]) + ' ' + bulan[Number(m[2]) - 1] + ' ' + m[1]) : String(iso);
+  }
+
+  function buatSvg(pathMarkup, size, strokeWidth) {
+    const wrap = document.createElement('span');
+    wrap.style.display = 'inline-flex';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round">' + pathMarkup + '</svg>';
+    return wrap.firstChild;
+  }
+
+  function setStatus(tipe, teks) {
+    const badge = $('badge');
+    badge.className = 'status-badge ' + tipe;
+    badge.textContent = '';
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    badge.appendChild(dot);
+    badge.appendChild(document.createTextNode(teks));
+  }
+
+  function tampilGagal(pesan, tampilTombolCadangan) {
+    $('posLoading').hidden = true;
+    $('judul').textContent = 'Portal Rekrutmen';
+    $('sekolah').textContent = 'Informasi Pendaftaran';
+    setStatus('closed', 'Gagal memuat');
+    $('notice').textContent = pesan;
+    $('notice').hidden = false;
+
+    if (tampilTombolCadangan && urlAman(SCRIPT_URL)) {
+      $('heroActions').textContent = '';
+      const a = document.createElement('a');
+      a.className = 'btn btn-primary btn-block-mobile';
+      a.href = buatLink(SCRIPT_URL, { form: '1' });
+      a.textContent = 'Buka formulir pendaftaran';
+      $('heroActions').appendChild(a);
+      $('heroActions').hidden = false;
+    }
+  }
+
+  function renderInfo(info) {
+    $('posLoading').hidden = true;
+    const judul = info.judul || 'Rekrutmen';
+    const sekolah = info.sekolah || '';
+    document.title = judul;
+    $('judul').textContent = judul;
+    $('sekolah').textContent = sekolah || 'Portal Sekolah';
+    setStatus(info.buka ? 'open' : 'closed', info.buka ? 'Pendaftaran Dibuka' : 'Pendaftaran Ditutup');
+
+    const meta = $('heroMeta');
+    meta.textContent = '';
+    if (info.batas) {
+      const chip = document.createElement('div');
+      chip.className = 'meta-chip';
+      chip.appendChild(buatSvg('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>', 15, 2));
+      chip.appendChild(document.createTextNode('Batas akhir: '));
+      const strong = document.createElement('strong');
+      strong.textContent = formatTanggalIndo(info.batas);
+      chip.appendChild(strong);
+      meta.appendChild(chip);
+    }
+
+    const posisiArr = Array.isArray(info.posisi) ? info.posisi : [];
+    const chipPos = document.createElement('div');
+    chipPos.className = 'meta-chip';
+    chipPos.appendChild(buatSvg('<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>', 15, 2));
+    const strongPos = document.createElement('strong');
+    strongPos.textContent = String(posisiArr.length);
+    chipPos.appendChild(strongPos);
+    chipPos.appendChild(document.createTextNode(' posisi tersedia'));
+    meta.appendChild(chipPos);
+    meta.hidden = false;
+
+    if (info.buka) {
+      const actions = $('heroActions');
+      actions.textContent = '';
+      const a = document.createElement('a');
+      a.className = 'btn btn-primary btn-block-mobile';
+      a.href = buatLink(SCRIPT_URL, { form: '1' });
+      a.appendChild(document.createTextNode('Daftar sekarang'));
+      a.appendChild(buatSvg('<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>', 17, 2.2));
+      actions.appendChild(a);
+      actions.hidden = false;
+    } else {
+      $('notice').textContent = 'Pendaftaran saat ini sedang ditutup. Silakan pantau informasi selanjutnya dari sekolah.';
+      $('notice').hidden = false;
+    }
+
+    if (posisiArr.length > 0) {
+      const list = $('posList');
+      list.textContent = '';
+      posisiArr.forEach((p, i) => {
+        const det = document.createElement('details');
+        det.className = 'pos-card';
+        if (i === 0) det.open = true;
+
+        const sum = document.createElement('summary');
+        const left = document.createElement('span');
+        left.className = 'sum-left';
+        const dot = document.createElement('span');
+        dot.className = 'pos-dot';
+        const nama = document.createElement('span');
+        nama.textContent = p.nama || '';
+        left.appendChild(dot);
+        left.appendChild(nama);
+
+        const chev = buatSvg('<polyline points="6 9 12 15 18 9"/>', 18, 2.2);
+        chev.classList.add('chev');
+
+        sum.appendChild(left);
+        sum.appendChild(chev);
+        det.appendChild(sum);
+
+        const body = document.createElement('div');
+        body.className = 'pos-body';
+        const ul = document.createElement('ul');
+        ul.className = 'req-list';
+        (Array.isArray(p.syarat) ? p.syarat : []).forEach(s => {
+          const li = document.createElement('li');
+          li.textContent = s;
+          ul.appendChild(li);
+        });
+        body.appendChild(ul);
+
+        if (info.buka) {
+          const foot = document.createElement('div');
+          foot.className = 'pos-foot';
+          const btn = document.createElement('a');
+          btn.className = 'btn btn-soft btn-sm';
+          btn.href = buatLink(SCRIPT_URL, { form: '1', posisi: p.nama || '' });
+          btn.textContent = 'Lamar posisi ini';
+          foot.appendChild(btn);
+          body.appendChild(foot);
+        }
+
+        det.appendChild(body);
+        list.appendChild(det);
+      });
+      $('posSection').hidden = false;
+    }
+  }
+
+  (async function init() {
+    if (!urlAman(SCRIPT_URL)) {
+      tampilGagal('SCRIPT_URL belum diisi. Edit index.html lalu isi SCRIPT_URL dengan link Web App Google Apps Script (/exec).', false);
+      return;
+    }
+    try {
+      const res = await fetch(buatLink(SCRIPT_URL, { api: 'info' }));
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data || typeof data !== 'object' || !Array.isArray(data.posisi)) {
+        throw new Error('Format data tidak valid');
+      }
+      renderInfo(data);
+    } catch (err) {
+      tampilGagal('Info posisi belum bisa dimuat otomatis. Pastikan doGet(e) di Code.gs sudah diperbarui dan dideploy ulang (Versi baru).', true);
+    }
+  })();
+</script>
+</body>
+</html>
