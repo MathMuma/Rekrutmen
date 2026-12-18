@@ -314,6 +314,7 @@
   #form label{display:block;margin-top:14px;font-weight:600}
   #form input,#form select,#form textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;font:inherit;border:1px solid #b8c9c2;border-radius:10px;background:#fff;color:#132520}
   #form .cek input{display:inline;width:auto;margin-right:8px}
+  #form .catatan{display:block;margin-top:6px;font-weight:400;font-size:.85rem;color:#526861}
   #kirim{width:100%;margin-top:20px}
   #pesan{color:#b42318;font-weight:600}
 </style>
@@ -393,7 +394,7 @@
     <label>Pas foto (JPG/PNG)<input name="foto" type="file" accept=".jpg,.jpeg,.png" required></label>
     <label>Ijazah (PDF/JPG/PNG)<input name="ijazah" type="file" accept=".pdf,.jpg,.jpeg,.png" required></label>
     <label>Transkrip nilai (PDF/JPG/PNG)<input name="transkrip" type="file" accept=".pdf,.jpg,.jpeg,.png" required></label>
-    <label>KTP (PDF/JPG/PNG)<input name="ktp" type="file" accept=".pdf,.jpg,.jpeg,.png" required></label>
+    <label>KTP (PDF/JPG/PNG)<input name="ktp" type="file" accept=".pdf,.jpg,.jpeg,.png" required><small class="catatan">KTP hanya dipakai untuk memastikan identitas pelamar dan hanya dapat dilihat oleh panitia seleksi. Boleh diberi watermark, misalnya tulisan &quot;Khusus rekrutmen guru SMP Muh 5 Yogyakarta&quot; di atasnya, selama data di KTP tetap terbaca jelas.</small></label>
     <label>CV (PDF)<input name="cv" type="file" accept=".pdf" required></label>
     <label class="cek"><input type="checkbox" name="setuju" required> Data saya benar, dan saya setuju data serta berkas ini dipakai sekolah untuk proses seleksi.</label>
     <p id="pesan" role="alert"></p>
