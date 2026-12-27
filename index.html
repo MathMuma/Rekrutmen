@@ -315,6 +315,8 @@
   #form input,#form select,#form textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;font:inherit;border:1px solid #b8c9c2;border-radius:10px;background:#fff;color:#132520}
   #form .cek input{display:inline;width:auto;margin-right:8px}
   #form .catatan{display:block;margin-top:6px;font-weight:400;font-size:.85rem;color:#526861}
+  #umum .cari{display:block;margin-top:14px;font-weight:600}
+  #umum input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;font:inherit;border:1px solid #b8c9c2;border-radius:10px;background:#fff;color:#132520}
   #kirim{width:100%;margin-top:20px}
   #pesan{color:#b42318;font-weight:600}
 </style>
@@ -394,12 +396,20 @@
     <label>Pas foto (JPG/PNG)<input name="foto" type="file" accept=".jpg,.jpeg,.png" required></label>
     <label>Ijazah (PDF/JPG/PNG)<input name="ijazah" type="file" accept=".pdf,.jpg,.jpeg,.png" required></label>
     <label>Transkrip nilai (PDF/JPG/PNG)<input name="transkrip" type="file" accept=".pdf,.jpg,.jpeg,.png" required></label>
-    <label>KTP (PDF/JPG/PNG)<input name="ktp" type="file" accept=".pdf,.jpg,.jpeg,.png" required><small class="catatan">KTP hanya dipakai untuk memastikan identitas pelamar dan hanya dapat dilihat oleh panitia seleksi. Boleh diberi watermark, misalnya tulisan &quot;Khusus rekrutmen guru SMP Muh 5 Yogyakarta&quot; di atasnya, selama data di KTP tetap terbaca jelas.</small></label>
+    <label>KTP (PDF/JPG/PNG)<input name="ktp" type="file" accept=".pdf,.jpg,.jpeg,.png" required><small class="catatan">KTP hanya dipakai untuk memastikan identitas pelamar dan hanya dapat dilihat oleh panitia seleksi. Boleh diberi watermark, misalnya tulisan &quot;Khusus rekrutmen guru&quot; di atasnya, selama data di KTP tetap terbaca jelas.</small></label>
     <label>CV (PDF)<input name="cv" type="file" accept=".pdf" required></label>
     <label class="cek"><input type="checkbox" name="setuju" required> Data saya benar, dan saya setuju data serta berkas ini dipakai sekolah untuk proses seleksi.</label>
     <p id="pesan" role="alert"></p>
     <button id="kirim" class="btn btn-primary">Kirim lamaran</button>
   </form>
+  <div id="umum" hidden>
+    <button type="button" id="balikUmum" class="btn btn-soft btn-sm">Kembali</button>
+    <h2>Pengumuman seleksi berkas</h2>
+    <p id="umumInfo" style="white-space:pre-line"></p>
+    <label class="cari">Cari nomor registrasi<input id="cari" type="search" placeholder="Contoh: REG-0005" autocomplete="off"></label>
+    <p id="umumCount"></p>
+    <div id="umumList" class="doc-grid"></div>
+  </div>
   <div id="selesai" hidden><h2>Lamaran terkirim</h2><p>Nomor registrasi Anda: <strong id="nomor"></strong></p><p>Simpan atau screenshot nomor ini.</p></div>
 </main>
 
@@ -520,6 +530,17 @@
       $('notice').hidden = false;
     }
 
+    if (info.pengumuman && info.pengumuman.tampil) {
+      dataPeng = info.pengumuman;
+      const act = $('heroActions');
+      const b = document.createElement('a');
+      b.className = 'btn btn-soft btn-block-mobile';
+      b.href = '#umum';
+      b.textContent = 'Pengumuman seleksi berkas';
+      act.appendChild(b);
+      act.hidden = false;
+    }
+
     if (posisiArr.length > 0) {
       const list = $('posList');
       list.textContent = '';
@@ -593,7 +614,7 @@
     }
   })();
 
-  const tampil = id => { ['depan','form','selesai'].forEach(x => { $(x).hidden = x !== id; }); window.scrollTo(0, 0); };
+  const tampil = id => { ['depan','form','selesai','umum'].forEach(x => { $(x).hidden = x !== id; }); window.scrollTo(0, 0); };
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href="#form"]');
     if (!a) return;
@@ -603,10 +624,42 @@
   });
   $('balik').onclick = () => tampil('depan');
 
+  // Pengumuman: daftar nomor registrasi yang lolos seleksi berkas
+  let dataPeng = null;
+  function isiPengumuman() {
+    const q = $('cari').value.trim().toUpperCase();
+    const semua = (dataPeng && dataPeng.daftar) || [];
+    const cocok = semua.filter(x => x.no.indexOf(q) !== -1);
+    const list = $('umumList');
+    list.textContent = '';
+    cocok.forEach(x => {
+      const d = document.createElement('div');
+      d.className = 'doc-item';
+      const s = document.createElement('strong');
+      s.textContent = x.no;
+      d.appendChild(s);
+      if (x.jadwal) { const sp = document.createElement('span'); sp.textContent = x.jadwal; d.appendChild(sp); }
+      list.appendChild(d);
+    });
+    $('umumCount').textContent = !semua.length ? 'Daftar belum tersedia.'
+      : cocok.length ? (q ? cocok.length + ' nomor cocok.' : semua.length + ' nomor registrasi lolos seleksi berkas.')
+      : 'Nomor tidak ada dalam daftar. Periksa kembali penulisannya.';
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('a[href="#umum"]')) return;
+    e.preventDefault();
+    $('umumInfo').textContent = (dataPeng && dataPeng.info) || '';
+    $('cari').value = '';
+    isiPengumuman();
+    tampil('umum');
+  });
+  $('cari').oninput = isiPengumuman;
+  $('balikUmum').onclick = () => tampil('depan');
+
   const baca = file => new Promise((ok, gagal) => {
     const r = new FileReader();
     r.onload = () => ok({ tipe: file.type, isi: r.result.split(',')[1] });
-    r.onerror = () => gagal(new Error('File tidak bisa dibaca.'));
+    r.onerror = () => gagal(new Error('File "' + file.name + '" tidak bisa dibuka. Pilih ulang file itu (atau simpan dulu ke penyimpanan perangkat), lalu kirim lagi.'));
     r.readAsDataURL(file);
   });
 
@@ -622,7 +675,12 @@
     try {
       const data = Object.fromEntries([...new FormData(f)].filter(([k, v]) => typeof v === 'string'));
       data.files = {};
-      for (const i of files) data.files[i.name] = await baca(i.files[0]);
+      const rusak = [];
+      for (const i of files) {
+        try { data.files[i.name] = await baca(i.files[0]); }
+        catch (x) { rusak.push(i.files[0].name); }
+      }
+      if (rusak.length) throw new Error('File berikut tidak bisa dibuka: ' + rusak.join(', ') + '. Pilih ulang file itu (atau simpan dulu ke penyimpanan perangkat), lalu kirim lagi.');
       // Tanpa header khusus, supaya browser tidak memblokir kiriman ke Apps Script
       const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(data) });
       const hasil = await res.json();
