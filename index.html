@@ -386,7 +386,7 @@
     <label>No. WhatsApp<input name="wa" type="tel" required></label>
     <label>Email<input name="email" type="email" required></label>
     <h2>Pendidikan dan pengalaman</h2>
-    <label>Pendidikan terakhir<select name="pendidikan" id="f_pendidikan" required><option value="">Pilih</option><option>S1</option><option>S2</option><option>S3</option></select></label>
+    <label>Pendidikan terakhir<select name="pendidikan" id="f_pendidikan" required><option value="">Pilih</option><option>D3</option><option>D4</option><option>S1</option><option>S2</option></select></label>
     <label>Jurusan<input name="jurusan" type="text" required></label>
     <label>Kampus<input name="kampus" type="text" required></label>
     <label>Tahun lulus<input name="tahunLulus" type="number" min="1970" max="2030" required></label>
@@ -405,10 +405,7 @@
   <div id="umum" hidden>
     <button type="button" id="balikUmum" class="btn btn-soft btn-sm">Kembali</button>
     <h2>Pengumuman seleksi berkas</h2>
-    <p id="umumInfo" style="white-space:pre-line"></p>
-    <label class="cari">Cari nomor registrasi<input id="cari" type="search" placeholder="Contoh: REG-0005" autocomplete="off"></label>
-    <p id="umumCount"></p>
-    <div id="umumList" class="doc-grid"></div>
+    <div id="umumList"></div>
   </div>
   <div id="selesai" hidden><h2>Lamaran terkirim</h2><p>Nomor registrasi Anda: <strong id="nomor"></strong></p><p>Simpan atau screenshot nomor ini.</p></div>
 </main>
@@ -624,36 +621,36 @@
   });
   $('balik').onclick = () => tampil('depan');
 
-  // Pengumuman: daftar nomor registrasi yang lolos seleksi berkas
+  // Pengumuman: per posisi, berisi nomor registrasi yang lolos seleksi berkas
   let dataPeng = null;
   function isiPengumuman() {
-    const q = $('cari').value.trim().toUpperCase();
-    const semua = (dataPeng && dataPeng.daftar) || [];
-    const cocok = semua.filter(x => x.no.indexOf(q) !== -1);
-    const list = $('umumList');
-    list.textContent = '';
-    cocok.forEach(x => {
-      const d = document.createElement('div');
-      d.className = 'doc-item';
-      const s = document.createElement('strong');
-      s.textContent = x.no;
-      d.appendChild(s);
-      if (x.jadwal) { const sp = document.createElement('span'); sp.textContent = x.jadwal; d.appendChild(sp); }
-      list.appendChild(d);
+    const box = $('umumList');
+    box.textContent = '';
+    const grup = (dataPeng && dataPeng.grup) || [];
+    if (!grup.length) { box.textContent = 'Daftar belum tersedia.'; return; }
+    grup.forEach(g => {
+      if (g.posisi) { const t = document.createElement('h3'); t.textContent = g.posisi; box.appendChild(t); }
+      if (g.info) { const p = document.createElement('p'); p.style.whiteSpace = 'pre-line'; p.textContent = g.info; box.appendChild(p); }
+      const grid = document.createElement('div');
+      grid.className = 'doc-grid';
+      g.daftar.forEach(x => {
+        const d = document.createElement('div');
+        d.className = 'doc-item';
+        const s = document.createElement('strong');
+        s.textContent = x.no;
+        d.appendChild(s);
+        if (x.jadwal) { const sp = document.createElement('span'); sp.textContent = x.jadwal; d.appendChild(sp); }
+        grid.appendChild(d);
+      });
+      box.appendChild(grid);
     });
-    $('umumCount').textContent = !semua.length ? 'Daftar belum tersedia.'
-      : cocok.length ? (q ? cocok.length + ' nomor cocok.' : semua.length + ' nomor registrasi lolos seleksi berkas.')
-      : 'Nomor tidak ada dalam daftar. Periksa kembali penulisannya.';
   }
   document.addEventListener('click', e => {
     if (!e.target.closest('a[href="#umum"]')) return;
     e.preventDefault();
-    $('umumInfo').textContent = (dataPeng && dataPeng.info) || '';
-    $('cari').value = '';
     isiPengumuman();
     tampil('umum');
   });
-  $('cari').oninput = isiPengumuman;
   $('balikUmum').onclick = () => tampil('depan');
 
   const baca = file => new Promise((ok, gagal) => {
